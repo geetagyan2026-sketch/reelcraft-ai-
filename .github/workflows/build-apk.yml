@@ -36,7 +36,7 @@ jobs:
 
           PKG_PATH=$(find . -maxdepth 5 -name "package.json" | head -n 1)
           if [ -z "$PKG_PATH" ]; then
-            echo "Error: package.json not found even after unzipping! Please check if files are uploaded."
+            echo "Error: package.json not found!"
             exit 1
           fi
 
@@ -44,10 +44,10 @@ jobs:
           echo "Building project in: $PROJECT_DIR"
           cd "$PROJECT_DIR"
 
-          npm install
+          npm install --legacy-peer-deps
           npm run build
 
-          npm install @capacitor/core @capacitor/cli @capacitor/android
+          npm install @capacitor/core @capacitor/cli @capacitor/android --legacy-peer-deps
           npx cap init "ReelCraft AI" "com.reelcraft.ai" --web-dir=dist
           npx cap add android
           npx cap sync android

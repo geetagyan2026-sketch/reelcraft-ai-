@@ -48,7 +48,17 @@ jobs:
           npm run build
 
           npm install @capacitor/core @capacitor/cli @capacitor/android --legacy-peer-deps
-          npx cap init "ReelCraft AI" "com.reelcraft.ai" --web-dir=dist
+          
+          rm -f capacitor.config.ts
+          cat << 'EOF' > capacitor.config.json
+          {
+            "appId": "com.reelcraft.ai",
+            "appName": "ReelCraft AI",
+            "webDir": "dist",
+            "bundledWebRuntime": false
+          }
+          EOF
+
           npx cap add android
           npx cap sync android
 

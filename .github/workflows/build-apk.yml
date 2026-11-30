@@ -23,27 +23,31 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Install dependencies and build web app
+      - name: Auto-detect Project Folder and Build APK
         run: |
+          PKG_PATH=$(find . -maxdepth 3 -name "package.json" | head -n 1)
+          if [ -z "$PKG_PATH" ]; then
+            echo "Error: package.json not found anywhere!"
+            exit 1
+          fi
+          PROJECT_DIR=$(dirname "$PKG_PATH")
+          echo "Found project in: $PROJECT_DIR"
+          cd "$PROJECT_DIR"
           npm install
           npm run build
-
-      - name: Setup Capacitor & Android
-        run: |
           npm install @capacitor/core @capacitor/cli @capacitor/android
           npx cap init "ReelCraft AI" "com.reelcraft.ai" --web-dir=dist
           npx cap add android
           npx cap sync android
-
-      - name: Build Debug APK
-        run: |
           cd android
           chmod +x gradlew
           ./gradlew assembleDebug
+          mkdir -p "$GITHUB_WORKSPACE/final-apk"
+          cp app/build/outputs/apk/debug/app-debug.apk "$GITHUB_WORKSPACE/final-apk/ReelCraft-AI.apk"
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: ReelCraft-AI-APK
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          path: final-apk/ReelCraft-AI.apk
           

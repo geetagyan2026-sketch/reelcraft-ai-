@@ -23,25 +23,39 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Auto-detect Project Folder and Build APK
+      - name: Auto-Unzip and Build APK
         run: |
-          PKG_PATH=$(find . -maxdepth 3 -name "package.json" | head -n 1)
+          sudo apt-get update && sudo apt-get install -y unzip
+          
+          ZIP_FILE=$(find . -maxdepth 3 -name "*.zip" | head -n 1)
+          if [ -n "$ZIP_FILE" ]; then
+            echo "Found zip file: $ZIP_FILE. Extracting..."
+            mkdir -p extracted_app
+            unzip -q "$ZIP_FILE" -d extracted_app
+          fi
+
+          PKG_PATH=$(find . -maxdepth 5 -name "package.json" | head -n 1)
           if [ -z "$PKG_PATH" ]; then
-            echo "Error: package.json not found anywhere!"
+            echo "Error: package.json not found even after unzipping! Please check if files are uploaded."
             exit 1
           fi
+
           PROJECT_DIR=$(dirname "$PKG_PATH")
-          echo "Found project in: $PROJECT_DIR"
+          echo "Building project in: $PROJECT_DIR"
           cd "$PROJECT_DIR"
+
           npm install
           npm run build
+
           npm install @capacitor/core @capacitor/cli @capacitor/android
           npx cap init "ReelCraft AI" "com.reelcraft.ai" --web-dir=dist
           npx cap add android
           npx cap sync android
+
           cd android
           chmod +x gradlew
           ./gradlew assembleDebug
+
           mkdir -p "$GITHUB_WORKSPACE/final-apk"
           cp app/build/outputs/apk/debug/app-debug.apk "$GITHUB_WORKSPACE/final-apk/ReelCraft-AI.apk"
 
